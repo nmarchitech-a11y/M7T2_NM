@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TimberTrack - Gerenciamento de Projetos de Mass Timber</title>
+    <!-- Google Fonts: Outfit & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome CDN para ícones premium -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js para os gráficos premium -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- CSS Estilos Customizados -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Fundo dinâmico com gradientes flutuantes -->
+    <div class="glass-bg-glow">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Barra de Navegação Lateral/Superior -->
+        <header class="main-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-tree-deciduous"></i>
+                    <div class="logo-ring"></div>
+                </div>
+                <div class="logo-text">
+                    <h1>Timber<span>Track</span></h1>
+                    <p>Mass Timber Engineering</p>
+                </div>
+            </div>
+            
+            <nav class="nav-tabs">
+                <button class="nav-tab active" data-tab="dashboard-tab" id="btn-tab-dashboard">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </button>
+                <button class="nav-tab" data-tab="kanban-tab" id="btn-tab-kanban">
+                    <i class="fa-solid fa-columns"></i> Quadro Kanban
+                </button>
+                <button class="nav-tab" data-tab="table-tab" id="btn-tab-table">
+                    <i class="fa-solid fa-table-list"></i> Tabela de Elementos
+                </button>
+            </nav>
+
+            <div class="header-status">
+                <span class="status-indicator-dot online"></span>
+                <span class="status-indicator-text">Banco Ativo: SQLite</span>
+            </div>
+        </header>
+
+        <!-- Container do Conteúdo Principal -->
+        <main class="content-area">
+            
+            <!-- TELA 1: DASHBOARD -->
+            <section id="dashboard-tab" class="tab-content active">
+                <div class="section-header">
+                    <h2>Visão Geral do Projeto</h2>
+                    <p>Métricas gerais e distribuição logística das peças estruturais de madeira.</p>
+                </div>
+
+                <!-- KPIs Widgets Grid -->
+                <div class="kpi-grid">
+                    <div class="kpi-card" id="kpi-total-pecas">
+                        <div class="kpi-icon-wrapper">
+                            <i class="fa-solid fa-cubes"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-title">Total de Elementos</span>
+                            <h3 class="kpi-value" id="val-total-elements">0</h3>
+                            <span class="kpi-subtext">Peças cadastradas</span>
+                        </div>
+                        <div class="kpi-border-glow"></div>
+                    </div>
+
+                    <div class="kpi-card" id="kpi-peso-total">
+                        <div class="kpi-icon-wrapper">
+                            <i class="fa-solid fa-weight-hanging"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-title">Massa Estrutural</span>
+                            <h3 class="kpi-value"><span id="val-total-weight">0.0</span> <span class="unit">t</span></h3>
+                            <span class="kpi-subtext">Volume de madeira em toneladas</span>
+                        </div>
+                        <div class="kpi-border-glow"></div>
+                    </div>
+
+                    <div class="kpi-card" id="kpi-pecas-obra">
+                        <div class="kpi-icon-wrapper">
+                            <i class="fa-solid fa-trowel-bricks"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-title">Instalado na Obra</span>
+                            <h3 class="kpi-value" id="val-completed-elements">0</h3>
+                            <span class="kpi-subtext">Elementos na etapa final</span>
+                        </div>
+                        <div class="kpi-border-glow"></div>
+                    </div>
+
+                    <div class="kpi-card" id="kpi-progresso">
+                        <div class="kpi-icon-wrapper">
+                            <i class="fa-solid fa-circle-notch fa-spin-slow"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <span class="kpi-title">Taxa de Conclusão</span>
+                            <h3 class="kpi-value"><span id="val-completion-rate">0.0</span><span class="unit">%</span></h3>
+                            <div class="kpi-progress-bar-container">
+                                <div class="kpi-progress-bar" id="val-completion-progress" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div class="kpi-border-glow"></div>
+                    </div>
+                </div>
+
+                <!-- Painel de Gráficos -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h4><i class="fa-solid fa-diagram-project"></i> Distribuição por Etapa do Projeto</h4>
+                            <p>Status atual das peças ao longo do fluxo de projeto (LOD) e canteiro.</p>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="chart-stages"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h4><i class="fa-solid fa-layer-group"></i> Peso Acumulado por Tipo de Elemento</h4>
+                            <p>Distribuição de toneladas entre CLT, Vigas e Pilares Glulam.</p>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="chart-types"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TELA 2: KANBAN BOARD -->
+            <section id="kanban-tab" class="tab-content">
+                <div class="section-header-row">
+                    <div class="section-header">
+                        <h2>Quadro Kanban de Projeto e Execução</h2>
+                        <p>Arraste e solte os cartões de elementos para atualizar dinamicamente o status no canteiro e no design.</p>
+                    </div>
+                    <button class="btn btn-primary btn-add-element">
+                        <i class="fa-solid fa-plus"></i> Novo Elemento
+                    </button>
+                </div>
+
+                <!-- Kanban Columns Container -->
+                <div class="kanban-board">
+                    <!-- Coluna 1: LOD 300 -->
+                    <div class="kanban-column" data-status="LOD 300" id="col-lod300">
+                        <div class="kanban-column-header">
+                            <div class="header-indicator column-lod300"></div>
+                            <span class="column-title">LOD 300</span>
+                            <span class="column-badge" id="badge-lod300">0</span>
+                        </div>
+                        <div class="kanban-cards" id="cards-lod300">
+                            <!-- Cards will be populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Coluna 2: LOD 350 -->
+                    <div class="kanban-column" data-status="LOD 350" id="col-lod350">
+                        <div class="kanban-column-header">
+                            <div class="header-indicator column-lod350"></div>
+                            <span class="column-title">LOD 350</span>
+                            <span class="column-badge" id="badge-lod350">0</span>
+                        </div>
+                        <div class="kanban-cards" id="cards-lod350">
+                            <!-- Cards will be populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Coluna 3: LOD 400 -->
+                    <div class="kanban-column" data-status="LOD 400" id="col-lod400">
+                        <div class="kanban-column-header">
+                            <div class="header-indicator column-lod400"></div>
+                            <span class="column-title">LOD 400</span>
+                            <span class="column-badge" id="badge-lod400">0</span>
+                        </div>
+                        <div class="kanban-cards" id="cards-lod400">
+                            <!-- Cards will be populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Coluna 4: Fábrica -->
+                    <div class="kanban-column" data-status="Fábrica" id="col-fabrica">
+                        <div class="kanban-column-header">
+                            <div class="header-indicator column-fabrica"></div>
+                            <span class="column-title">Fábrica</span>
+                            <span class="column-badge" id="badge-fabrica">0</span>
+                        </div>
+                        <div class="kanban-cards" id="cards-fabrica">
+                            <!-- Cards will be populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Coluna 5: Obra -->
+                    <div class="kanban-column" data-status="Obra" id="col-obra">
+                        <div class="kanban-column-header">
+                            <div class="header-indicator column-obra"></div>
+                            <span class="column-title">Obra</span>
+                            <span class="column-badge" id="badge-obra">0</span>
+                        </div>
+                        <div class="kanban-cards" id="cards-obra">
+                            <!-- Cards will be populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TELA 3: ELEMENT TABLE -->
+            <section id="table-tab" class="tab-content">
+                <div class="section-header-row">
+                    <div class="section-header">
+                        <h2>Tabela de Peças Estruturais</h2>
+                        <p>Catálogo geral de elementos com pesquisa avançada, filtragem por tipo e ordenação em tempo real.</p>
+                    </div>
+                    <button class="btn btn-primary btn-add-element">
+                        <i class="fa-solid fa-plus"></i> Novo Elemento
+                    </button>
+                </div>
+
+                <!-- Tabela de Ações e Filtros -->
+                <div class="table-actions-bar">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-input" placeholder="Pesquisar por Código, Descrição...">
+                    </div>
+                    
+                    <div class="filters-box">
+                        <div class="filter-group">
+                            <label for="filter-type"><i class="fa-solid fa-filter"></i> Tipo:</label>
+                            <select id="filter-type">
+                                <option value="ALL">Todos os Tipos</option>
+                                <option value="Painel CLT">Painel CLT</option>
+                                <option value="Viga Glulam">Viga Glulam</option>
+                                <option value="Pilar Glulam">Pilar Glulam</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="filter-status"><i class="fa-solid fa-list-check"></i> Status:</label>
+                            <select id="filter-status">
+                                <option value="ALL">Todos os Status</option>
+                                <option value="LOD 300">LOD 300</option>
+                                <option value="LOD 350">LOD 350</option>
+                                <option value="LOD 400">LOD 400</option>
+                                <option value="Fábrica">Fábrica</option>
+                                <option value="Obra">Obra</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabela Responsiva Container -->
+                <div class="table-wrapper">
+                    <table class="premium-table" id="elements-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="id_peca">Código <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable" data-sort="tipo">Tipo de Elemento <i class="fa-solid fa-sort"></i></th>
+                                <th>Descrição</th>
+                                <th class="sortable" data-sort="comprimento_m">Comprimento <i class="fa-solid fa-sort"></i></th>
+                                <th>Largura / Altura / Espessura</th>
+                                <th class="sortable" data-sort="peso_kg">Peso (kg) <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable" data-sort="status_kanban">Etapa Kanban <i class="fa-solid fa-sort"></i></th>
+                                <th>Status Logístico</th>
+                                <th class="sortable" data-sort="sequencia_montagem">Montagem <i class="fa-solid fa-sort"></i></th>
+                                <th class="actions-col">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <!-- Table rows populated dynamically -->
+                        </tbody>
+                    </table>
+                    
+                    <div class="empty-state-message" id="table-empty-state" style="display: none;">
+                        <i class="fa-solid fa-box-open"></i>
+                        <h5>Nenhum elemento encontrado</h5>
+                        <p>Tente ajustar os filtros ou cadastrar uma nova peça estrutural.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL DE CADASTRO / EDIÇÃO DE ELEMENTOS -->
+    <div class="modal-overlay" id="element-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title"><i class="fa-solid fa-folder-plus"></i> Novo Elemento Estrutural</h3>
+                <button class="modal-close" id="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form id="element-form">
+                <input type="hidden" id="field-id" name="id">
+                
+                <div class="form-grid">
+                    <!-- Código da Peça -->
+                    <div class="form-group">
+                        <label for="field-id-peca">Código da Peça *</label>
+                        <input type="text" id="field-id-peca" required placeholder="Ex: CLT-FL-002 ou GL-BM-104">
+                        <span class="input-tip">Identificador único da peça estrutural.</span>
+                    </div>
+
+                    <!-- Tipo -->
+                    <div class="form-group">
+                        <label for="field-tipo">Tipo de Elemento *</label>
+                        <select id="field-tipo" required>
+                            <option value="Painel CLT">Painel CLT (Cross Laminated Timber)</option>
+                            <option value="Viga Glulam">Viga Glulam (Glued Laminated Timber)</option>
+                            <option value="Pilar Glulam">Pilar Glulam (Glued Laminated Timber)</option>
+                        </select>
+                        <span class="input-tip">Determina o cálculo e formato das dimensões.</span>
+                    </div>
+
+                    <!-- Descrição -->
+                    <div class="form-group col-span-2">
+                        <label for="field-descricao">Descrição detalhada</label>
+                        <input type="text" id="field-descricao" placeholder="Ex: Laje de cobertura do 3º pavimento ou Pilar da fachada Norte">
+                    </div>
+
+                    <!-- Comprimento -->
+                    <div class="form-group">
+                        <label for="field-comprimento">Comprimento (m) *</label>
+                        <input type="number" step="0.01" id="field-comprimento" required placeholder="Ex: 12.00">
+                    </div>
+
+                    <!-- CAMPOS DINÂMICOS: CLT -->
+                    <div class="form-group clt-field">
+                        <label for="field-largura-m">Largura (m) *</label>
+                        <input type="number" step="0.01" id="field-largura-m" placeholder="Ex: 2.44">
+                    </div>
+                    <div class="form-group clt-field">
+                        <label for="field-espessura-mm">Espessura (mm) *</label>
+                        <input type="number" step="1" id="field-espessura-mm" placeholder="Ex: 175">
+                    </div>
+
+                    <!-- CAMPOS DINÂMICOS: GLULAM -->
+                    <div class="form-group glulam-field" style="display: none;">
+                        <label for="field-largura-mm">Largura (mm) *</label>
+                        <input type="number" step="1" id="field-largura-mm" placeholder="Ex: 216">
+                    </div>
+                    <div class="form-group glulam-field" style="display: none;">
+                        <label for="field-altura-mm">Altura (mm) *</label>
+                        <input type="number" step="1" id="field-altura-mm" placeholder="Ex: 694">
+                    </div>
+
+                    <!-- Peso e Sobrescrita -->
+                    <div class="form-group col-span-2">
+                        <div class="weight-flex-row">
+                            <div class="form-group flex-1">
+                                <label for="field-peso-kg">Peso Estimado (kg)</label>
+                                <div class="weight-input-container">
+                                    <input type="number" step="0.1" id="field-peso-kg" placeholder="0.0" readonly>
+                                    <span class="weight-unit">kg</span>
+                                </div>
+                            </div>
+                            <div class="form-group flex-checkbox">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="field-override-weight">
+                                    <span class="checkmark"></span>
+                                    Sobrescrever peso manualmente
+                                </label>
+                            </div>
+                        </div>
+                        <span class="input-tip alert-tip">O peso é recalculado automaticamente com base nas dimensões (CLT: 500 kg/m³, Glulam: 550 kg/m³). Se desejar, marque a opção para definir um peso personalizado.</span>
+                    </div>
+
+                    <!-- Kanban Status -->
+                    <div class="form-group">
+                        <label for="field-status-kanban">Etapa Inicial Kanban *</label>
+                        <select id="field-status-kanban" required>
+                            <option value="LOD 300">LOD 300 (Design Geométrico)</option>
+                            <option value="LOD 350">LOD 350 (Coordenação/Conexões)</option>
+                            <option value="LOD 400">LOD 400 (Detalhamento Técnico)</option>
+                            <option value="Fábrica">Fábrica (Em Produção/Prensa)</option>
+                            <option value="Obra">Obra (Canteiro/Montagem)</option>
+                        </select>
+                    </div>
+
+                    <!-- Sequência de Montagem -->
+                    <div class="form-group">
+                        <label for="field-sequencia">Sequência de Montagem (Ordem) *</label>
+                        <input type="number" step="1" id="field-sequencia" required value="0" placeholder="Ex: 1">
+                        <span class="input-tip">Define a ordem de içamento na obra.</span>
+                    </div>
+
+                    <!-- Status Logístico -->
+                    <div class="form-group col-span-2">
+                        <label for="field-status-logistica">Status de Logística Especial (Opcional)</label>
+                        <input type="text" id="field-status-logistica" placeholder="Ex: Aguardando CNC, Em trânsito na carreta #2, Entregue">
+                        <span class="input-tip">Se deixado em branco, será preenchido automaticamente com base na etapa Kanban selecionada.</span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btn-submit-modal">Salvar Elemento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- NOTIFICAÇÃO TOAST POPUP -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- LÓGICA FRONTEND -->
+    <script src="main.js"></script>
+</body>
+</html>
